@@ -1,9 +1,9 @@
 [
   {
     "id": "org.polaris.schedule",
-    "source": "installed snapshot",
-    "revision": "09eaed35502b01d16832bcee6ee483abd8c053240d267331d535161917af7418",
-    "contentDigest": "f909ba26676e495074bc96fb009fda07467f343794a9e4428559433651176505"
+    "source": "Polaris-desktop marketplace",
+    "revision": null,
+    "contentDigest": "e93d9384d3bdfa93169fccbfb00c5c7a05278533dbc9c33cce76c822f3a496f1"
   },
   {
     "id": "org.polaris.weixin",
@@ -52,5 +52,11 @@
     "source": "Polaris Codex CLI component",
     "revision": null,
     "contentDigest": "88a7da8e94ae9dbbde5feffcb0c74ed10ab123e973ca6faa43454f008b46cba1"
+  },
+  {
+    "id": "org.polaris.schedule-app",
+    "source": "Polaris-desktop marketplace",
+    "revision": null,
+    "contentDigest": "be03f71be7abde778828f01bc88be642c947d959d02ac5d8bd5d2584a1b57150"
   }
 ]

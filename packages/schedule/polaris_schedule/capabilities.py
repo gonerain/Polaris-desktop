@@ -18,8 +18,30 @@ def operation(title, description, properties=None, required=()):
                            'required': list(required), 'additionalProperties': False}}
 
 
+EVENT_ID = {'calendar_id': {'type': 'string', 'minLength': 1},
+            'event_id': {'type': 'string', 'minLength': 1}}
+EVENT_FIELDS = {'title': TITLE,
+                'start': {'type': 'string', 'format': 'date-time', 'description': '带 UTC 偏移的 ISO 起始时间'},
+                'end': {'type': 'string', 'format': 'date-time', 'description': '带 UTC 偏移的 ISO 结束时间，晚于 start'},
+                'location': {'type': 'string'}, 'description': {'type': 'string'}}
+EVENT_RESULT = '异步返回 {accepted, operationId}；通过 get().google.eventOperation 的 id/status/error 查询结果，status 为 running/succeeded/failed。需事件写入授权及已选择的可写日历。'
+
 BUSINESS_METADATA = {
-    'get': operation('读取日程', '返回 {tasks, canUndo, storageNotice, timeContext}。任务字段为 id/title/date/time/done/important/notes/subtasks；子任务为 id/title/done/notes。timeContext 含 now/date/timezone。'),
+    'google_create_event': operation('创建 Google 事件', '创建单次、有起止时间的事件。地点和说明默认空。' + EVENT_RESULT,
+                                     {'calendar_id': EVENT_ID['calendar_id'], **EVENT_FIELDS}, ('calendar_id', 'title', 'start', 'end')),
+    'google_update_event': operation('修改 Google 事件', '修改非重复、有起止时间的事件；传入完整编辑字段，不移动日历，地点和说明默认空。保留其他未编辑字段。' + EVENT_RESULT,
+                                     {**EVENT_ID, **EVENT_FIELDS}, ('calendar_id', 'event_id', 'title', 'start', 'end')),
+    'google_delete_event': operation('删除 Google 事件', '删除非重复、有起止时间的事件，不可撤销。' + EVENT_RESULT,
+                                     EVENT_ID, ('calendar_id', 'event_id')),
+    'get': operation('读取日程', '返回 {tasks, canUndo, storageNotice, timeContext, google}。google 含连接状态、日历、所选日历、事件、最近同步时间和错误；eventWriteAuthorized 表示事件写入授权，日历 accessRole 表示角色，事件 editable 表示非重复有起止时间且日历可写；事件 start/end 保留 Google 的 date 或带偏移 dateTime。任务字段为 id/title/date/time/done/important/notes/subtasks；子任务为 id/title/done/notes。timeContext 含 now/date/timezone。'),
+    'google_connect': operation('连接 Google 日历', '读取桌面 OAuth 客户端 JSON 并在浏览器中请求日历列表读取和事件读写授权，异步执行；进度通过 get().google 读取。',
+                                {'client_file': {'type': 'string', 'description': '桌面应用 OAuth JSON 的本机路径或 file URL'}}, ('client_file',)),
+    'google_reauthorize': operation('重新授权 Google', '使用凭据库中已保存的桌面客户端配置重新请求事件读写授权，无需再次选择 JSON。异步执行，通过 get().google 读取状态。'),
+    'google_cancel': operation('取消 Google 授权', '取消当前等待中的浏览器授权，不设置授权总时限。'),
+    'google_sync': operation('刷新 Google 日历', '异步同步已选择的日历，只读，不向 Google 写入。'),
+    'google_select': operation('选择 Google 日历', '保存要展示的日历 ID 并异步同步；空数组表示不展示任何日历。',
+                               {'calendar_ids': {'type': 'array', 'items': {'type': 'string'}, 'uniqueItems': True}}, ('calendar_ids',)),
+    'google_disconnect': operation('断开 Google 日历', '删除本机凭据和事件缓存；可在 Google 账号的第三方应用设置中撤销授权。'),
     'time_context': operation('读取当前时间', '返回 {now, date, timezone:{name, utcOffsetMinutes}}；now 为带 UTC 偏移的 ISO 时间，date 为同一瞬间的本地日期。name 是系统时区名称或缩写，不保证为 IANA 标识。每次读取系统本地时间。'),
     'tasks': operation('查询任务', '返回任务数组。省略 date 查询全部；date=null 仅收集箱。query 搜索标题、笔记和子任务，默认空；include_done 默认 true。例如 {"date":"2026-11-04","include_done":false}。',
                        {'date': DATE, 'query': {'type': 'string', 'default': ''}, 'include_done': {'type': 'boolean', 'default': True}}),

@@ -35,7 +35,8 @@ Rectangle {
     property string query: ''
     readonly property var pending: (snapshot.tasks || []).filter(function(t) { return !t.done && (!t.date || t.date < todayDate) })
     function countSection(name) {
-        return (snapshot.tasks || []).filter(function(t) {
+        var eventCount = name === '我的一天' ? googleEvents.filter(function(e) { return eventOnDay(e, selectedDate) }).length : name === '全部' ? googleEvents.length : 0
+        return eventCount + (snapshot.tasks || []).filter(function(t) {
             if (name === '我的一天') return !t.done && t.date === selectedDate
             if (name === '收集箱') return !t.done && !t.date
             if (name === '待重新安排') return !t.done && t.date && t.date < todayDate
@@ -74,6 +75,37 @@ Rectangle {
             return hay.toLowerCase().indexOf(query.toLowerCase()) >= 0
         })
     }
+    readonly property var googleEvents: {
+        var timezoneContext = timeContext.timezone
+        return ((snapshot.google || {}).events || []).map(function(event) {
+            var e = Object.assign({}, event)
+            e.allDay = !!e.start.date
+            if (e.allDay) {
+                e.startDate = e.start.date
+                var endDay = new Date(e.end.date + 'T12:00:00'); endDay.setDate(endDay.getDate()-1)
+                e.lastDate = iso(endDay)
+                e.time = ''
+                e.timeLabel = '全天'
+                e.detailTime = e.startDate + (e.lastDate !== e.startDate ? ' 至 ' + e.lastDate : '') + ' · 全天'
+            } else {
+                var start = new Date(e.start.dateTime), end = new Date(e.end.dateTime)
+                e.startDate = iso(start)
+                e.lastDate = iso(new Date(Math.max(start.getTime(), end.getTime()-1)))
+                e.time = clockTime(start)
+                e.timeLabel = clockTime(start) + '–' + clockTime(end) + (e.startDate !== e.lastDate ? ' · 跨天' : '')
+                e.detailTime = e.startDate + ' ' + clockTime(start) + ' 至 ' + iso(end) + ' ' + clockTime(end) + ' · 本机时间'
+            }
+            return e
+        }).filter(function(e) { return (e.title + ' ' + e.location + ' ' + e.description).toLowerCase().indexOf(query.toLowerCase()) >= 0 })
+          .sort(function(a,b) { return (a.startDate + a.time).localeCompare(b.startDate + b.time) })
+    }
+    function clockTime(d) { return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') }
+    function eventOnDay(e, day) { return e.startDate <= day && e.lastDate >= day }
+    readonly property var listEntries: {
+        var events = googleEvents.filter(function(e) { return query || section === '全部' || (section === '我的一天' && eventOnDay(e, selectedDate)) })
+        return events.concat(filtered)
+    }
+    function openEvent(event) { googleEvent.openEvent(event) }
     function iso(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') }
     function refreshToday(value) {
         var followToday = !selectedDate || selectedDate === todayDate
@@ -124,6 +156,18 @@ Rectangle {
             ScheduleButton { appearance: root.appearance; objectName: 'todayButton'; text: '今天'; visible: root.wide || root.selectedDate !== root.todayDate; onClicked: root.selectToday() }
             ScheduleButton { appearance: root.appearance; objectName: 'searchButton'; text: '⌕'; onClicked: { search.visible = !search.visible; if (search.visible) search.forceActiveFocus(); else { search.clear(); root.query = '' } } }
             ScheduleButton { appearance: root.appearance; objectName: 'scheduleModes'; text: root.presentation + ' ▾'; visible: false; onClicked: modes.open() }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 4
+            ScheduleButton { appearance: root.appearance; objectName: 'googleSettings'; text: 'Google 日历'; onClicked: googleSettings.open() }
+            Text {
+                Layout.fillWidth: true
+                text: (root.snapshot.google || {}).authorizing ? '等待浏览器授权' : (root.snapshot.google || {}).busy ? '同步中…' : (root.snapshot.google || {}).error ? '同步失败 · 点击查看' : (root.snapshot.google || {}).connected ? ((root.snapshot.google || {}).lastSync ? '已同步 ' + new Date(root.snapshot.google.lastSync).toLocaleTimeString(Qt.locale(), 'HH:mm') : '已连接') : '未连接'
+                color: (root.snapshot.google || {}).error ? colors.error : colors.muted
+                font.pixelSize: 10; elide: Text.ElideRight
+                MouseArea { anchors.fill: parent; onClicked: googleSettings.open() }
+            }
         }
         RowLayout {
             Layout.fillWidth: true
@@ -201,15 +245,16 @@ Rectangle {
             Layout.fillHeight: true
             clip: true
             spacing: 3
-            model: root.filtered
+            model: root.listEntries
             ScrollBar.vertical: ThinScrollBar { }
-            delegate: ScheduleTaskRow {
+            delegate: Loader {
+                id: listRow
                 required property var modelData
                 required property int index
-                host: root
-                task: modelData
-                rowIndex: index
                 width: taskList.width
+                sourceComponent: modelData.googleEvent ? eventRow : taskRow
+                Component { id: eventRow; ScheduleEventRow { host: root; event: listRow.modelData } }
+                Component { id: taskRow; ScheduleTaskRow { host: root; task: listRow.modelData; rowIndex: listRow.index } }
             }
             Text { anchors.centerIn: parent; visible: taskList.count === 0; text: root.query ? '没有匹配的日程' : '暂无日程'; textFormat: Text.PlainText; color: colors.muted; font.pixelSize: 12 }
         }
@@ -250,6 +295,8 @@ Rectangle {
                 today: root.todayDate
                 monthMode: root.presentation === '月'
                 tasks: root.filtered
+                events: root.googleEvents
+                onEventClicked: function(event) { root.openEvent(event) }
                 onDayClicked: function(date) { root.selectedDate = date; root.section = '我的一天'; root.presentation = '列表' }
                 onTaskClicked: function(task) { root.openTask(task) }
                 onTaskDropped: function(task, date) { root.planTask(task, date) }
@@ -306,6 +353,8 @@ Rectangle {
         }
         onOpened: { datePopup.error = ''; dayInput.text = root.selectedDate; dayInput.forceActiveFocus() }
     }
+    ScheduleGoogleSettings { id: googleSettings; host: root }
+    ScheduleGoogleEvent { id: googleEvent; host: root }
     ScheduleEditor {
         id: editor
         host: root

@@ -8,9 +8,12 @@ from polaris_platform.protocol import PlatformError
 from .model import ScheduleStore
 from .clock import LocalClock
 from .capabilities import BUSINESS_METADATA
+from .google_calendar import GoogleCalendar
 
 WRITES = ('add', 'update', 'delete', 'undo_delete', 'add_subtask', 'update_subtask',
           'delete_subtask', 'reorder', 'move_overdue', 'organize_day')
+GOOGLE_WRITES = ('google_connect', 'google_cancel', 'google_sync', 'google_select', 'google_disconnect',
+                 'google_create_event', 'google_update_event', 'google_delete_event', 'google_reauthorize')
 
 
 def default_data_dir():
@@ -28,18 +31,36 @@ class Schedule(Component):
         self.store = ScheduleStore(Path(data_dir or default_data_dir()) / 'schedule.json', clock=self.clock)
         self._lock = threading.RLock()
         self._presentation = None
+        self.google = GoogleCalendar(Path(data_dir or default_data_dir()), changed=self._google_changed)
         self.views = [{'id': 'main', 'adapter': 'qt-quick-item', 'title': '日程',
                        'create': 'create_view', 'release': 'release_view',
                        'preferredSize': {'width': 320, 'height': 360},
                        'permissions': [{'name': name, 'access': 'read'} for name in ('get', 'time_context')] +
-                                      [{'name': name, 'access': 'write'} for name in WRITES if name not in ('move_overdue', 'organize_day')]}]
-        self.operation('get')(self.get)
-        self.operation('time_context')(self.time_context)
-        self.operation('tasks')(self.store.tasks)
+                                      [{'name': name, 'access': 'write'} for name in (*WRITES, *GOOGLE_WRITES) if name not in ('move_overdue', 'organize_day')]}]
+        def expose(name, handler, access='read'):
+            self.operation(name, access=access, provides='polaris.schedule.' + name.replace('_', '-') + '@1',
+                           applicationBinding='instance')(handler)
+        expose('get', self.get)
+        expose('time_context', self.time_context)
+        expose('tasks', self.store.tasks)
         for name in WRITES:
-            self.operation(name, access='write')(self._writer(name))
+            expose(name, self._writer(name), 'write')
+        for name, handler in zip(GOOGLE_WRITES, (self.google.connect, self.google.cancel_authorization,
+                                                self.google.sync, self.google.select, self.google.disconnect,
+                                                self.google.create_event, self.google.update_event, self.google.delete_event, self.google.reauthorize)):
+            expose(name, handler, 'write')
         self.operation('create_view', access='write')(self.create_view)
         self.operation('release_view', access='write')(self.release_view)
+
+    def start(self, port):
+        super().start(port)
+        self.google.start()
+
+    def _google_changed(self):
+        with self._lock:
+            presentation = self._presentation
+            if presentation is not None and not presentation.closed:
+                presentation.changed.emit()
 
     def _writer(self, name):
         def write(**params):
@@ -56,7 +77,8 @@ class Schedule(Component):
     def get(self):
         with self._lock:
             return {'tasks': self.store.tasks(), 'canUndo': self.store.can_undo,
-                    'storageNotice': self.store.storage_notice, 'timeContext': self.time_context()}
+                    'storageNotice': self.store.storage_notice, 'timeContext': self.time_context(),
+                    'google': self.google.snapshot()}
 
     def describe(self):
         result = super().describe()
@@ -83,6 +105,7 @@ class Schedule(Component):
         return self._presentation.release(handle) if self._presentation else {'released': False}
 
     def stop(self):
+        self.google.stop()
         with self._lock:
             presentation, self._presentation = self._presentation, None
             if presentation is not None:

@@ -132,7 +132,7 @@ class Bridge(QObject):
             return self._failure(error, operation=True)
         self._operation_error = ''
         self.errorChanged.emit()
-        QTimer.singleShot(0, self.notified)
+        QTimer.singleShot(0, self, self.notified)
         return True
 
 

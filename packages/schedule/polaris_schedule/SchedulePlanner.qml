@@ -17,6 +17,8 @@ Flickable {
     required property string date
     required property bool monthMode
     required property var tasks
+    property var events: []
+    signal eventClicked(var event)
     signal dayClicked(string date)
     signal taskClicked(var task)
     signal taskDropped(var task, string date)
@@ -46,7 +48,7 @@ Flickable {
                 id: day
                 required property string modelData
                 required property int index
-                property var entries: planner.tasks.filter(function(t){ return t.date === day.modelData }).sort(function(a,b){ return (a.time || '24:00').localeCompare(b.time || '24:00') })
+                property var entries: planner.events.filter(function(e) { return e.startDate <= day.modelData && e.lastDate >= day.modelData }).concat(planner.tasks.filter(function(t){ return t.date === day.modelData })).sort(function(a,b){ return (a.time || '24:00').localeCompare(b.time || '24:00') })
                 width: (planner.contentWidth-24)/7
                 height: planner.monthMode ? (planner.contentHeight-20)/6 : planner.contentHeight
                 color: drop.containsDrag ? colors.selected : modelData === planner.date ? colors.selected : colors.surface
@@ -79,13 +81,13 @@ Flickable {
                         delegate: Text {
                             required property var modelData
                             width: parent.width
-                            text: (modelData.done ? '✓ ' : '') + (modelData.time ? modelData.time + ' ' : '') + modelData.title
+                            text: (modelData.googleEvent ? '▎' : modelData.done ? '✓ ' : '') + (modelData.googleEvent && modelData.allDay ? '全天 ' : modelData.time ? modelData.time + ' ' : '') + modelData.title
                             textFormat: Text.PlainText
                             font.pixelSize: 11
-                            color: modelData.done ? colors.muted : colors.text
+                            color: modelData.googleEvent ? modelData.color : modelData.done ? colors.muted : colors.text
                             elide: Text.ElideRight
                             height: 18
-                            MouseArea { anchors.fill: parent; onClicked: planner.taskClicked(parent.modelData) }
+                            MouseArea { anchors.fill: parent; onClicked: parent.modelData.googleEvent ? planner.eventClicked(parent.modelData) : planner.taskClicked(parent.modelData) }
                         }
                     }
                     Text {

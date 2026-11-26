@@ -15,6 +15,18 @@
       "readme": "docs/schedule.md"
     },
     {
+      "type": "application",
+      "path": "packages/schedule-app",
+      "summary": "日周月时间网格、任务规划与 Google 日历",
+      "author": "Polaris",
+      "icon": "assets/schedule.png",
+      "tags": [
+        "日程",
+        "效率"
+      ],
+      "readme": "docs/schedule-app.md"
+    },
+    {
       "type": "component",
       "path": "packages/weixin",
       "summary": "连接微信并收发消息",
