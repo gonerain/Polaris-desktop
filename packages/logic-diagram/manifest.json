@@ -1,0 +1,11 @@
+{
+  "id": "org.polaris.logic-diagram",
+  "name": "逻辑图文档",
+  "version": "1.0.0",
+  "platformApi": 1,
+  "instances": {"mode": "multiple"},
+  "entry": {
+    "mode": "inprocess",
+    "factory": "polaris_logic_diagram:create"
+  }
+}

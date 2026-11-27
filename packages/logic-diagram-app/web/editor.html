@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' qrc:; style-src 'self'; frame-src https://embed.diagrams.net; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>逻辑图 · draw.io</title>
+  <link rel="stylesheet" href="editor.css">
+  <script src="qrc:///qtwebchannel/qwebchannel.js" defer></script>
+  <script src="editor.js" defer></script>
+</head>
+<body>
+  <iframe id="drawio-editor" title="draw.io 逻辑图编辑器" allow="clipboard-read; clipboard-write; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
+  <section id="connection-state" class="connection-state" aria-live="polite">
+    <div class="connection-card">
+      <h1 id="connection-title">正在连接 draw.io…</h1>
+      <p id="connection-message">首次打开需要网络连接。编辑器就绪后会载入你的逻辑图。</p>
+      <button id="reload-editor" type="button">重新加载</button>
+    </div>
+  </section>
+</body>
+</html>

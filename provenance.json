@@ -58,5 +58,17 @@
     "source": "Polaris-desktop marketplace",
     "revision": null,
     "contentDigest": "be03f71be7abde778828f01bc88be642c947d959d02ac5d8bd5d2584a1b57150"
+  },
+  {
+    "id": "org.polaris.logic-diagram",
+    "source": "Polaris-desktop logic diagram 1.0.0",
+    "revision": "08e92182c70af43903b4dac8de4003a9cb792618",
+    "contentDigest": "9bd1078a49634b689a3e6acded994738ceffefe5c39caa9e45a2a8b5429449de"
+  },
+  {
+    "id": "org.polaris.logic-diagram-app",
+    "source": "Polaris-desktop logic diagram 1.0.0",
+    "revision": "08e92182c70af43903b4dac8de4003a9cb792618",
+    "contentDigest": "04f34ac2a38430adcca5e8bcac58a55a79779d14863d8da6df2d245225ec61bc"
   }
 ]

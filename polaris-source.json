@@ -118,6 +118,30 @@
         "开发"
       ],
       "readme": "docs/codex-cli.md"
+    },
+    {
+      "type": "component",
+      "path": "packages/logic-diagram",
+      "summary": "完整 draw.io XML 草稿与原生文件读写",
+      "author": "Polaris",
+      "icon": "assets/logic-diagram.png",
+      "tags": [
+        "绘图",
+        "效率"
+      ],
+      "readme": "docs/logic-diagram.md"
+    },
+    {
+      "type": "application",
+      "path": "packages/logic-diagram-app",
+      "summary": "官方 draw.io 编辑器：逻辑图、流程图和原生文件导出",
+      "author": "Polaris",
+      "icon": "assets/logic-diagram.png",
+      "tags": [
+        "绘图",
+        "效率"
+      ],
+      "readme": "docs/logic-diagram-app.md"
     }
   ]
 }
