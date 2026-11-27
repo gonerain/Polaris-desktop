@@ -36,6 +36,9 @@ for filename in ('LICENSE', 'README.md', 'CHANGELOG.md'):
 hiddenimports = set(collect_submodules('polaris_platform') + collect_submodules('components'))
 # The default Weixin plugin renders its login code locally with the SVG backend.
 hiddenimports.update(('qrcode', 'qrcode.image.svg'))
+# Installed QML application packages can embed web editors. Their imports are
+# outside Analysis, so activate Qt's WebEngine/WebChannel deployment hooks here.
+hiddenimports.update(('PySide6.QtWebEngineQuick', 'PySide6.QtWebEngineCore', 'PySide6.QtWebChannel'))
 # External Python plugins share the host's standard library. Collect this
 # general baseline independently of installed plugin code or third-party deps.
 stdlib = Path(sysconfig.get_path('stdlib'))

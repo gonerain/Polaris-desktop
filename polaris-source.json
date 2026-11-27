@@ -3,6 +3,10 @@
   "name": "Polaris官方目录",
   "components": [
     {
+      "path": "next/components/logic_diagram",
+      "description": "draw.io 文档组件：完整 XML 草稿、原生文件读写及图形导出保存。"
+    },
+    {
       "path": "next/plugins/feishu",
       "description": "飞书机器人组件：连接飞书并收发消息。"
     },
@@ -12,6 +16,10 @@
     }
   ],
   "applications": [
+    {
+      "path": "next/applications/logic-diagram",
+      "description": "逻辑图应用：嵌入官方 draw.io 编辑器，通过本机文档组件打开、保存和导出。"
+    },
     {
       "path": "next/applications/feishu-agent",
       "description": "在飞书继续 Codex CLI 会话，转发 Codex 输出与 Bridge 结果回调。"

@@ -52,5 +52,17 @@
     "source": "Polaris Codex CLI component",
     "revision": null,
     "contentDigest": "88a7da8e94ae9dbbde5feffcb0c74ed10ab123e973ca6faa43454f008b46cba1"
+  },
+  {
+    "id": "org.polaris.logic-diagram",
+    "source": "Polaris-desktop logic diagram 1.0.0",
+    "revision": null,
+    "contentDigest": "9bd1078a49634b689a3e6acded994738ceffefe5c39caa9e45a2a8b5429449de"
+  },
+  {
+    "id": "org.polaris.logic-diagram-app",
+    "source": "Polaris-desktop logic diagram 1.0.0",
+    "revision": null,
+    "contentDigest": "04f34ac2a38430adcca5e8bcac58a55a79779d14863d8da6df2d245225ec61bc"
   }
 ]

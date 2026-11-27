@@ -1,0 +1,15 @@
+{
+  "id": "org.polaris.logic-diagram-app",
+  "name": "逻辑图",
+  "version": "1.0.0",
+  "dependencies": ["org.polaris.logic-diagram"],
+  "entry": {"adapter": "qt-quick", "file": "Main.qml"},
+  "requires": {
+    "get": {"componentType": "org.polaris.logic-diagram", "operation": "get_state", "major": 1, "access": "read"},
+    "replace": {"componentType": "org.polaris.logic-diagram", "operation": "replace_xml", "major": 1, "access": "write"},
+    "new": {"componentType": "org.polaris.logic-diagram", "operation": "new_document", "major": 1, "access": "write"},
+    "save": {"componentType": "org.polaris.logic-diagram", "operation": "save_drawio", "major": 1, "access": "write"},
+    "open": {"componentType": "org.polaris.logic-diagram", "operation": "load_drawio", "major": 1, "access": "write"},
+    "export": {"componentType": "org.polaris.logic-diagram", "operation": "save_export", "major": 1, "access": "write"}
+  }
+}

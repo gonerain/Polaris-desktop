@@ -32,6 +32,8 @@ def main(argv=None, *, default_gui=False):
     if args.updates:
         from PySide6.QtGui import QGuiApplication
         from .desktop.updates import UpdateController
+        from .desktop.qt_runtime import prepare_qt_application
+        prepare_qt_application()
         app = QGuiApplication.instance() or QGuiApplication(sys.argv)
         app.setApplicationName(APP_NAME)
         app.setQuitOnLastWindowClosed(True)

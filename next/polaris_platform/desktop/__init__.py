@@ -19,6 +19,8 @@ def run(runtime):
     """Launch the optional desktop against an existing platform runtime."""
     import sys
     from PySide6.QtGui import QGuiApplication
+    from .qt_runtime import prepare_qt_application
+    prepare_qt_application()
     app = QGuiApplication.instance() or QGuiApplication(sys.argv)
     from ..metadata import APP_NAME, VERSION
     app.setApplicationName(APP_NAME)
